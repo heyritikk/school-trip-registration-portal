@@ -205,6 +205,28 @@
   font-weight: 700;
 }
 
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-input {
+  width: 240px;
+  padding: 10px 14px;
+  border: 1px solid #dce4f5;
+  border-radius: 8px;
+  background: #fff;
+  color: #172033;
+  font-size: 13px;
+  outline: none;
+}
+
+.search-input:focus {
+  border-color: #315de8;
+  box-shadow: 0 0 0 3px rgba(49, 93, 232, 0.1);
+}
+
 .table-container {
   width: 100%;
   overflow-x: auto;

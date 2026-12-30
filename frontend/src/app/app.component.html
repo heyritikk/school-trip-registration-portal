@@ -195,18 +195,29 @@
     <!-- REGISTRATION TABLE -->
     <section class="table-section">
 
-      <div class="table-header">
+<div class="table-header">
 
-        <h2>Student Registrations</h2>
+  <h2>Student Registrations</h2>
 
-        <button
-          type="button"
-          class="refresh-btn"
-          (click)="loadRegistrations()">
-          Refresh
-        </button>
+  <div class="table-actions">
 
-      </div>
+    <input
+      type="search"
+      class="search-input"
+      [(ngModel)]="searchTerm"
+      placeholder="Search student name..."
+      aria-label="Search student registrations">
+
+    <button
+      type="button"
+      class="refresh-btn"
+      (click)="loadRegistrations()">
+      Refresh
+    </button>
+
+  </div>
+
+</div>
 
       <p *ngIf="loading" class="loading-message">
         Loading registrations...
@@ -238,7 +249,7 @@
 
           <tbody>
 
-            <tr *ngFor="let registration of registrations">
+            <tr *ngFor="let registration of filteredRegistrations">
 
               <td>{{ registration.id }}</td>
 
@@ -290,13 +301,11 @@
 
             </tr>
 
-            <tr *ngIf="registrations.length === 0">
-
-              <td colspan="9" class="empty-message">
-                No registrations found.
-              </td>
-
-            </tr>
+            <tr *ngIf="filteredRegistrations.length === 0">
+  <td colspan="9" class="empty-message">
+    {{ searchTerm ? 'No matching students found.' : 'No registrations found.' }}
+  </td>
+</tr>
 
           </tbody>
 
