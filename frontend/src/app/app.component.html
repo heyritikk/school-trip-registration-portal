@@ -1,0 +1,362 @@
+
+<div class="portal">
+
+  <!-- HEADER -->
+  <header class="topbar">
+
+    <div class="brand">
+      <h2>SchoolTrip</h2>
+      <span>Registration Portal</span>
+    </div>
+
+    <div class="admin-info">
+      <span>Administrator</span>
+      <div class="avatar">A</div>
+    </div>
+
+  </header>
+
+  <main class="main-content">
+
+    <!-- DASHBOARD HEADING -->
+    <section class="welcome-section">
+
+      <div>
+        <h1>Trip Registration Dashboard</h1>
+        <p>Manage student registrations and trip participants.</p>
+      </div>
+
+      <button
+        class="primary-btn"
+        type="button"
+        (click)="openForm()">
+        + Add New Registration
+      </button>
+
+    </section>
+
+    <!-- SUCCESS MESSAGE -->
+    <div *ngIf="successMessage" class="success-message">
+      {{ successMessage }}
+    </div>
+
+    <!-- STATISTICS -->
+    <section class="stats-grid">
+
+      <div class="stat-card">
+        <span>Total Registrations</span>
+        <h2>{{ registrations.length }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <span>Confirmed</span>
+        <h2>{{ getConfirmedCount() }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <span>Pending</span>
+        <h2>{{ getPendingCount() }}</h2>
+      </div>
+
+    </section>
+
+    <!-- REGISTRATION FORM -->
+    <section class="form-section" *ngIf="showForm">
+
+      <div class="form-header">
+
+        <h2>
+          {{ editingId !== null ? 'Edit Registration' : 'New Registration' }}
+        </h2>
+
+        <button
+          type="button"
+          class="close-btn"
+          (click)="closeForm()">
+          ×
+        </button>
+
+      </div>
+
+      <form
+        (ngSubmit)="submitRegistration()"
+        #registrationForm="ngForm">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Student Name</label>
+
+            <input
+              type="text"
+              name="studentName"
+              [(ngModel)]="newRegistration.studentName"
+              required
+              maxlength="100"
+              placeholder="Enter student name">
+          </div>
+
+          <div class="form-group">
+            <label>Class</label>
+
+            <input
+              type="text"
+              name="class"
+              [(ngModel)]="newRegistration.class"
+              required
+              maxlength="20"
+              placeholder="Enter class">
+          </div>
+
+          <div class="form-group">
+            <label>Section</label>
+
+            <input
+              type="text"
+              name="section"
+              [(ngModel)]="newRegistration.section"
+              required
+              maxlength="10"
+              placeholder="Enter section">
+          </div>
+
+          <div class="form-group">
+            <label>Student Phone</label>
+
+            <input
+              type="tel"
+              name="studentPhone"
+              [(ngModel)]="newRegistration.studentPhone"
+              required
+              maxlength="15"
+              placeholder="Student phone">
+          </div>
+
+          <div class="form-group">
+            <label>Guardian Phone</label>
+
+            <input
+              type="tel"
+              name="guardianPhone"
+              [(ngModel)]="newRegistration.guardianPhone"
+              required
+              maxlength="15"
+              placeholder="Guardian phone">
+          </div>
+
+          <div class="form-group">
+            <label>Registration Status</label>
+
+            <select
+              name="status"
+              [(ngModel)]="newRegistration.status"
+              required>
+
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+
+            </select>
+          </div>
+
+        </div>
+
+        <div *ngIf="errorMessage" class="error-message">
+          {{ errorMessage }}
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="closeForm()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="primary-btn"
+            [disabled]="saving || registrationForm.invalid">
+
+            {{
+              saving
+                ? 'Saving...'
+                : (editingId !== null ? 'Save Changes' : 'Register Student')
+            }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+    <!-- REGISTRATION TABLE -->
+    <section class="table-section">
+
+      <div class="table-header">
+
+        <h2>Student Registrations</h2>
+
+        <button
+          type="button"
+          class="refresh-btn"
+          (click)="loadRegistrations()">
+          Refresh
+        </button>
+
+      </div>
+
+      <p *ngIf="loading" class="loading-message">
+        Loading registrations...
+      </p>
+
+      <div
+        *ngIf="errorMessage && !showForm"
+        class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <div class="table-container" *ngIf="!loading">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Student Name</th>
+              <th>Class</th>
+              <th>Section</th>
+              <th>Student Phone</th>
+              <th>Guardian Phone</th>
+              <th>Registration Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let registration of registrations">
+
+              <td>{{ registration.id }}</td>
+
+              <td class="student-name">
+                {{ registration.studentName }}
+              </td>
+
+              <td>{{ registration.class }}</td>
+              <td>{{ registration.section }}</td>
+              <td>{{ registration.studentPhone }}</td>
+              <td>{{ registration.guardianPhone }}</td>
+
+              <td>
+                {{ registration.registrationDate | date:'dd MMM yyyy' }}
+              </td>
+
+              <td>
+                <span
+                  class="status"
+                  [class.confirmed]="registration.status === 'Confirmed'"
+                  [class.pending]="registration.status === 'Pending'">
+
+                  {{ registration.status }}
+
+                </span>
+              </td>
+
+              <td>
+
+                <div class="action-buttons">
+
+                  <button
+                    type="button"
+                    class="edit-btn"
+                    (click)="editRegistration(registration)">
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-btn"
+                    (click)="openDeleteModal(registration)">
+                    Delete
+                  </button>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+            <tr *ngIf="registrations.length === 0">
+
+              <td colspan="9" class="empty-message">
+                No registrations found.
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  <div
+    class="modal-overlay"
+    *ngIf="showDeleteModal"
+    (click)="closeDeleteModal()">
+
+    <div
+      class="delete-modal"
+      (click)="$event.stopPropagation()">
+
+      <div class="delete-icon">
+        !
+      </div>
+
+      <h2>Delete Registration?</h2>
+
+      <p>
+        Are you sure you want to delete the registration of
+        <strong>{{ registrationToDelete?.studentName }}</strong>?
+      </p>
+
+      <p class="warning-text">
+        This action cannot be undone.
+      </p>
+
+      <div class="delete-modal-actions">
+
+        <button
+          type="button"
+          class="modal-cancel-btn"
+          [disabled]="deleting"
+          (click)="closeDeleteModal()">
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="modal-delete-btn"
+          [disabled]="deleting"
+          (click)="confirmDelete()">
+
+          {{ deleting ? 'Deleting...' : 'Yes, Delete' }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
