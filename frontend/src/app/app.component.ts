@@ -16,8 +16,12 @@ import { Registration } from './models/registration.model';
 export class AppComponent implements OnInit {
 
   registrations: Registration[] = [];
+  searchTerm = '';
 
   loading = false;
+
+
+
   saving = false;
   deleting = false;
 
@@ -59,6 +63,18 @@ export class AppComponent implements OnInit {
       registration => registration.status === 'Pending'
     ).length;
   }
+
+  get filteredRegistrations(): Registration[] {
+  const term = this.searchTerm.trim().toLowerCase();
+
+  if (!term) {
+    return this.registrations;
+  }
+
+  return this.registrations.filter(registration =>
+    registration.studentName.toLowerCase().includes(term)
+  );
+}
 
   loadRegistrations(): void {
     this.loading = true;
